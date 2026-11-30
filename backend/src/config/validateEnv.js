@@ -1,5 +1,5 @@
 // jsonwebtoken reads a bare number string as milliseconds, so require a unit (7d, 12h)
-const EXPIRES_PATTERN = /^\d+(ms|s|m|h|d|w|y)$/;
+const EXPIRES_PATTERN = /^[1-9]\d*(s|m|h|d|w|y)$/;
 
 const validateEnv = () => {
   const { JWT_SECRET, JWT_EXPIRES_IN } = process.env;

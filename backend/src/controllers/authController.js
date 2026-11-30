@@ -15,6 +15,15 @@ export const signup = async (req, res) => {
         .status(400)
         .json({ message: "Name, email and password are required" });
     }
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Invalid name, email or password" });
+    }
     if (password.length < 6) {
       return res
         .status(400)
@@ -48,6 +57,9 @@ export const login = async (req, res) => {
       return res
         .status(400)
         .json({ message: "Email and password are required" });
+    }
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ message: "Invalid email or password" });
     }
 
     const user = await User.findOne({ email: email.toLowerCase() }).select(
