@@ -1,6 +1,13 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+/**
+ * @typedef {Object} UserDoc
+ * @property {string} name
+ * @property {string} email
+ * @property {string} password - bcrypt hash, hidden from queries by default.
+ * @property {(candidate: string) => Promise<boolean>} comparePassword
+ */
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -17,6 +24,10 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+/** Hashes the password before saving when it has changed.
+ * @returns {Promise<void>}
+ * @throws {Error} If hashing fails.
+ */
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   try {
@@ -27,6 +38,11 @@ userSchema.pre("save", async function () {
   }
 });
 
+/**
+ * Compares a plain-text password with the stored hash.
+ * @param {string} candidate - Plain-text password to check.
+ * @returns {Promise<boolean>} True if it matches.
+ */
 userSchema.methods.comparePassword = function (candidate) {
   return bcrypt.compare(candidate, this.password);
 };

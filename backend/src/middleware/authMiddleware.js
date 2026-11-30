@@ -1,6 +1,13 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
+/**
+ * Verifies the Bearer token and attaches the user to req.user.
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res - 401 if the token is missing, invalid or expired.
+ * @param {import("express").NextFunction} next
+ * @returns {Promise<void>}
+ */
 const protect = async (req, res, next) => {
   try {
     const header = req.headers.authorization;

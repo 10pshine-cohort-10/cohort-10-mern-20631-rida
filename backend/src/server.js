@@ -3,6 +3,10 @@ import app from "./app.js";
 import connectDB from "./config/db.js";
 import validateEnv from "./config/validateEnv.js";
 
+/**
+ * @file Server entry point: validates env, connects to MongoDB, then starts Express.
+ */
+
 try {
   validateEnv();
   await connectDB();
