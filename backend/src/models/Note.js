@@ -1,5 +1,11 @@
 import mongoose from "mongoose";
 
+/**
+ * @typedef {Object} NoteDoc
+ * @property {string} title
+ * @property {string} content
+ * @property {import("mongoose").Types.ObjectId} user - Owner of the note.
+ */
 const noteSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
