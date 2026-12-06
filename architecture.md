@@ -32,3 +32,10 @@ Flow: request → route → middleware (auth) → controller → model → respo
 | POST   | /api/auth/login  | No   | Log in       |
 | POST   | /api/auth/logout | Yes  | Log out      |
 | GET    | /api/auth/me     | Yes  | Current user |
+
+## Frontend
+
+- React (Vite, JavaScript) with React Router, Axios and Tailwind CSS v4
+- Design tokens (colors, radii, shadows) are defined in `src/index.css` under `@theme`, based on DESIGN.md
+- Structure: `src/api` (Axios instance), `src/pages`; `components`, `context` and `routes` are added with the features that use them
+- API base URL comes from `VITE_API_URL`; the JWT is attached to requests by an Axios interceptor
