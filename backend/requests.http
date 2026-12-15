@@ -1,0 +1,23 @@
+@token = PASTE_TOKEN_FROM_LOGIN
+
+### Create
+POST http://localhost:5000/api/notes
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFjZDkwZDhlNjgxNTQ4MTdlOTQ1YSIsImlhdCI6MTc5NzM1NDcwMSwiZXhwIjoxNzk3OTU5NTAxfQ.qfTapJAFI-vmyiXB529yjdjHEsEY6EJEBOHiRtA3pVo
+Content-Type: application/json
+
+{ "title": "First note", "content": "<p>Hello <script>alert(1)</script></p>" }
+
+### List
+GET http://localhost:5000/api/notes
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFjZDkwZDhlNjgxNTQ4MTdlOTQ1YSIsImlhdCI6MTc5NzM1NDcwMSwiZXhwIjoxNzk3OTU5NTAxfQ.qfTapJAFI-vmyiXB529yjdjHEsEY6EJEBOHiRtA3pVo
+
+### Update (replace NOTE_ID)
+PATCH http://localhost:5000/api/notes/6b2174e21795989d75241e94
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFjZDkwZDhlNjgxNTQ4MTdlOTQ1YSIsImlhdCI6MTc5NzM1NDcwMSwiZXhwIjoxNzk3OTU5NTAxfQ.qfTapJAFI-vmyiXB529yjdjHEsEY6EJEBOHiRtA3pVo
+Content-Type: application/json
+
+{ "title": "Renamed" }
+
+### Delete
+DELETE http://localhost:5000/api/notes/6b2174e21795989d75241e94
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFjZDkwZDhlNjgxNTQ4MTdlOTQ1YSIsImlhdCI6MTc5NzM1NDcwMSwiZXhwIjoxNzk3OTU5NTAxfQ.qfTapJAFI-vmyiXB529yjdjHEsEY6EJEBOHiRtA3pVo
