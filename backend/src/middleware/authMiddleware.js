@@ -24,9 +24,12 @@ const protect = async (req, res, next) => {
     req.user = user;
     next();
   } catch (err) {
-    res
-      .status(401)
-      .json({ message: "Not authorized, invalid or expired token" });
+    if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
+      return res
+        .status(401)
+        .json({ message: "Not authorized, invalid or expired token" });
+    }
+    next(err);
   }
 };
 

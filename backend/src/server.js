@@ -1,23 +1,27 @@
-import "dotenv/config";
-import app from "./app.js";
-import connectDB from "./config/db.js";
-import validateEnv from "./config/validateEnv.js";
-
 /**
  * @file Server entry point: validates env, connects to MongoDB, then starts Express.
  */
+import "dotenv/config";
+import app from "./app.js";
+import connectDB from "./config/db.js";
+import logger from "./config/logger.js";
+import validateEnv from "./config/validateEnv.js";
 
 try {
   validateEnv();
   await connectDB();
   app.listen(process.env.PORT, (err) => {
     if (err) {
-      console.error("Failed to start server:", err);
+      logger.fatal({ err }, "Failed to start server");
       process.exit(1);
     }
-    console.log(`Server on ${process.env.PORT}`);
+    logger.info(`Server listening on port ${process.env.PORT}`);
   });
 } catch (err) {
-  console.error("Startup failed:", err);
+  logger.fatal({ err }, "Startup failed");
   process.exit(1);
 }
+
+process.on("unhandledRejection", (reason) => {
+  logger.error({ err: reason }, "Unhandled promise rejection");
+});

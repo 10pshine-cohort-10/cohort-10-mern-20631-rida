@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import logger from "./logger.js";
 
 /**
  * Connects to MongoDB using MONGO_URI.
@@ -8,9 +9,9 @@ import mongoose from "mongoose";
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB connected");
+    logger.info("MongoDB connected");
   } catch (err) {
-    console.error("MongoDB connection failed:", err.message);
+    logger.error({ err }, "MongoDB connection failed");
     throw err;
   }
 };
