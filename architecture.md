@@ -26,12 +26,22 @@ Flow: request → route → middleware (auth) → controller → model → respo
 
 ## API Endpoints
 
-| Method | Route            | Auth | Purpose      |
-| ------ | ---------------- | ---- | ------------ |
-| POST   | /api/auth/signup | No   | Register     |
-| POST   | /api/auth/login  | No   | Log in       |
-| POST   | /api/auth/logout | Yes  | Log out      |
-| GET    | /api/auth/me     | Yes  | Current user |
+| Method | Route            | Auth | Purpose                     |
+| ------ | ---------------- | ---- | --------------------------- |
+| POST   | /api/auth/signup | No   | Register                    |
+| POST   | /api/auth/login  | No   | Log in                      |
+| POST   | /api/auth/logout | Yes  | Log out                     |
+| GET    | /api/auth/me     | Yes  | Current user                |
+| POST   | /api/notes       | Yes  | Create a note               |
+| GET    | /api/notes       | Yes  | List my notes               |
+| GET    | /api/notes/:id   | Yes  | Get one of my notes         |
+| PATCH  | /api/notes/:id   | Yes  | Update title and/or content |
+| DELETE | /api/notes/:id   | Yes  | Delete a note               |
+
+### Notes security
+
+- Every query is filtered by the logged-in user's id, so users can only access their own notes (other users' notes return 404)
+- Note HTML is sanitized on save (`sanitize-html`) to prevent XSS
 
 ## Frontend
 
@@ -39,3 +49,10 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - Design tokens (colors, radii, shadows) are defined in `src/index.css` under `@theme`, based on DESIGN.md
 - Structure: `src/api` (Axios instance), `src/pages`; `components`, `context` and `routes` are added with the features that use them
 - API base URL comes from `VITE_API_URL`; the JWT is attached to requests by an Axios interceptor
+
+## Logging and Error Handling
+
+- Pino logger (`src/config/logger.js`): pretty output in development, JSON in production; level set by `LOG_LEVEL`; authorization headers redacted
+- `pino-http` logs every request and response (method, url, status, duration); `/health` is skipped
+- User activity (signup, login, logout, note create/update/delete) is logged with ids only, never passwords or tokens
+- Controllers pass errors to `next(err)`; the global `errorHandler` maps known errors (invalid JSON, validation, bad ids, duplicates) to 4xx and everything else to a generic 500, logging the full error with Pino; `notFound` handles unknown routes
