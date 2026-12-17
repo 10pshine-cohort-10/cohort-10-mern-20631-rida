@@ -44,6 +44,27 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
+  // Keep this tab in sync when another tab logs in or out
+  useEffect(() => {
+    /** @param {StorageEvent} e */
+    const handleStorage = async (e) => {
+      if (e.key && e.key !== "token") return;
+      if (!e.newValue) {
+        setUser(null); // token removed in another tab
+        return;
+      }
+      try {
+        const data = await getMeRequest();
+        setUser(data.user);
+      } catch (err) {
+        if (err.response?.status === 401) setUser(null);
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
   const signup = useCallback(
     (name, email, password) =>
       signupRequest(name, email, password).then((data) => {
