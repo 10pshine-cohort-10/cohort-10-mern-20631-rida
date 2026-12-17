@@ -49,3 +49,10 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - Design tokens (colors, radii, shadows) are defined in `src/index.css` under `@theme`, based on DESIGN.md
 - Structure: `src/api` (Axios instance), `src/pages`; `components`, `context` and `routes` are added with the features that use them
 - API base URL comes from `VITE_API_URL`; the JWT is attached to requests by an Axios interceptor
+
+## Logging and Error Handling
+
+- Pino logger (`src/config/logger.js`): pretty output in development, JSON in production; level set by `LOG_LEVEL`; authorization headers redacted
+- `pino-http` logs every request and response (method, url, status, duration); `/health` is skipped
+- User activity (signup, login, logout, note create/update/delete) is logged with ids only, never passwords or tokens
+- Controllers pass errors to `next(err)`; the global `errorHandler` maps known errors (invalid JSON, validation, bad ids, duplicates) to 4xx and everything else to a generic 500, logging the full error with Pino; `notFound` handles unknown routes

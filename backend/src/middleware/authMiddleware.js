@@ -2,6 +2,11 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
 /**
+ * Express request after `protect` has attached the logged-in user.
+ * @typedef {import("express").Request & {user: import("../models/User.js").UserDoc & {_id: import("mongoose").Types.ObjectId}}} AuthRequest
+ */
+
+/**
  * Verifies the Bearer token and attaches the user to req.user.
  * @param {import("express").Request} req
  * @param {import("express").Response} res - 401 if the token is missing, invalid or expired.

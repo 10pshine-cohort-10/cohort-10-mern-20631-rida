@@ -35,6 +35,10 @@ const toResponse = (err) => {
         field === "email" ? "Email already registered" : "Duplicate value",
     };
   }
+  // Safe, client-facing errors from Express/body-parser (e.g. 415 unsupported charset)
+  if (err.expose && err.status >= 400 && err.status < 500) {
+    return { status: err.status, message: err.message };
+  }
   return { status: 500, message: "Server error" };
 };
 

@@ -26,7 +26,7 @@ const noteResponse = (note) => ({
 
 /**
  * Creates a note for the logged-in user.
- * @param {import("express").Request} req - Body: title, content (optional).
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req
  * @param {import("express").Response} res - 201 with the note, or 400.
  * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
@@ -64,7 +64,7 @@ export const createNote = async (req, res, next) => {
 
 /**
  * Lists the logged-in user's notes, most recently updated first.
- * @param {import("express").Request} req
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req
  * @param {import("express").Response} res
  * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
@@ -82,7 +82,7 @@ export const getNotes = async (req, res, next) => {
 
 /**
  * Returns one of the logged-in user's notes.
- * @param {import("express").Request} req - Params: id.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req - Params: id.
  * @param {import("express").Response} res - 200 with the note, or 400/404.
  * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
@@ -106,7 +106,7 @@ export const getNoteById = async (req, res, next) => {
 
 /**
  * Updates the title and/or content of one of the user's notes.
- * @param {import("express").Request} req - Params: id. Body: title and/or content.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req - Params: id. Body: title and/or content.
  * @param {import("express").Response} res - 200 with the note, or 400/404.
  * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
@@ -162,7 +162,7 @@ export const updateNote = async (req, res, next) => {
 
 /**
  * Deletes one of the logged-in user's notes.
- * @param {import("express").Request} req - Params: id.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req - Params: id.
  * @param {import("express").Response} res - 200 with a message, or 400/404.
  * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}

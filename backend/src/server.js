@@ -22,6 +22,13 @@ try {
   process.exit(1);
 }
 
-process.on("unhandledRejection", (reason) => {
+/**
+ * Logs promise rejections that nothing handled.
+ * @param {unknown} reason
+ * @returns {void}
+ */
+const handleUnhandledRejection = (reason) => {
   logger.error({ err: reason }, "Unhandled promise rejection");
-});
+};
+
+process.on("unhandledRejection", handleUnhandledRejection);
