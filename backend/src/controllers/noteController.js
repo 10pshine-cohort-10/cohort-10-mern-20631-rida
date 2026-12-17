@@ -39,15 +39,21 @@ export const createNote = async (req, res) => {
     if (typeof content !== "string") {
       return res.status(400).json({ message: "Invalid content" });
     }
+
     if (title.trim().length > MAX_TITLE || content.length > MAX_CONTENT) {
+      return res.status(400).json({ message: "Title or content is too long" });
+    }
+    const cleanContent = sanitizeContent(content);
+    if (cleanContent.length > MAX_CONTENT) {
       return res.status(400).json({ message: "Title or content is too long" });
     }
 
     const note = await Note.create({
       title: title.trim(),
-      content: sanitizeContent(content),
+      content: cleanContent,
       user: req.user._id,
     });
+
     res.status(201).json({ note: noteResponse(note) });
   } catch (err) {
     console.error("Create note error:", err);
@@ -127,7 +133,11 @@ export const updateNote = async (req, res) => {
       if (typeof content !== "string" || content.length > MAX_CONTENT) {
         return res.status(400).json({ message: "Invalid content" });
       }
-      updates.content = sanitizeContent(content);
+      const cleanContent = sanitizeContent(content);
+      if (cleanContent.length > MAX_CONTENT) {
+        return res.status(400).json({ message: "Content is too long" });
+      }
+      updates.content = cleanContent;
     }
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ message: "Nothing to update" });
