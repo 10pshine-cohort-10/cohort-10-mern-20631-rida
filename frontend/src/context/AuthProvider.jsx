@@ -27,8 +27,12 @@ export const AuthProvider = ({ children }) => {
       try {
         const data = await getMeRequest();
         if (!cancelled) setUser(data.user);
-      } catch {
-        localStorage.removeItem("token");
+      } catch (err) {
+        // Only an explicit 401 means the token is invalid.
+        // Keep it on network/server errors so a reload can retry.
+        if (!cancelled && err.response?.status === 401) {
+          localStorage.removeItem("token");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -58,17 +62,13 @@ export const AuthProvider = ({ children }) => {
     [],
   );
 
-  // Server logout is best-effort; the token is discarded either way
-  const logout = useCallback(
-    () =>
-      logoutRequest()
-        .catch(() => {})
-        .finally(() => {
-          localStorage.removeItem("token");
-          setUser(null);
-        }),
-    [],
-  );
+  // Clear local state first so logout never waits on the network
+  const logout = useCallback(() => {
+    const token = localStorage.getItem("token");
+    localStorage.removeItem("token");
+    setUser(null);
+    return logoutRequest(token).catch(() => {}); // best-effort server notification
+  }, []);
 
   const value = useMemo(
     () => ({ user, loading, signup, login, logout }),

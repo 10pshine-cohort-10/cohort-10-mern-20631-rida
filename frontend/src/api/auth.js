@@ -24,9 +24,15 @@ export const loginRequest = (email, password) =>
 
 /**
  * Notifies the server of logout.
+ * @param {string | null} token - Token to send, since local storage may already be cleared.
  * @returns {Promise<void>}
  */
-export const logoutRequest = () => api.post("/auth/logout").then(() => {});
+export const logoutRequest = (token) =>
+  api
+    .post("/auth/logout", null, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    .then(() => {});
 
 /**
  * Fetches the currently authenticated user.
