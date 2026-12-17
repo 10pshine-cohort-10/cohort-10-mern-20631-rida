@@ -39,3 +39,10 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - Design tokens (colors, radii, shadows) are defined in `src/index.css` under `@theme`, based on DESIGN.md
 - Structure: `src/api` (Axios instance), `src/pages`; `components`, `context` and `routes` are added with the features that use them
 - API base URL comes from `VITE_API_URL`; the JWT is attached to requests by an Axios interceptor
+
+### Authentication (frontend)
+
+- `AuthProvider` (React Context) holds the user and exposes signup, login and logout via the `useAuth` hook
+- The JWT is stored in `localStorage` and attached by the Axios interceptor; on load the session is restored via `GET /auth/me`
+- `ProtectedRoute` guards private pages (redirects to /login); `PublicRoute` keeps logged-in users off login/signup
+- API calls live in `src/api/auth.js`; pages handle errors with a single try/catch
