@@ -7,7 +7,14 @@ import logger from "../config/logger.js";
  */
 const requestLogger = pinoHttp({
   logger,
-  autoLogging: { ignore: (req) => req.url === "/health" },
+  autoLogging: {
+    /**
+     * Skips logging for the health check.
+     * @param {import("http").IncomingMessage} req
+     * @returns {boolean}
+     */
+    ignore: (req) => req.url === "/health",
+  },
   /**
    * Chooses the log level from the response status.
    * @param {import("http").IncomingMessage} req
@@ -21,7 +28,17 @@ const requestLogger = pinoHttp({
     return "info";
   },
   serializers: {
+    /**
+     * Keeps only safe request fields in the log.
+     * @param {import("http").IncomingMessage & {id: string}} req
+     * @returns {{id: string, method: string | undefined, url: string | undefined}}
+     */
     req: (req) => ({ id: req.id, method: req.method, url: req.url }),
+    /**
+     * Keeps only the status code of the response.
+     * @param {import("http").ServerResponse} res
+     * @returns {{statusCode: number}}
+     */
     res: (res) => ({ statusCode: res.statusCode }),
   },
 });

@@ -98,7 +98,7 @@ export const login = async (req, res, next) => {
 
 /**
  * Logs the user out. JWTs are stateless, so the client discards its token.
- * @param {import("express").Request & {user: object}} req - Set by the protect middleware.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req
  * @param {import("express").Response} res
  * @returns {void}
  */
@@ -109,7 +109,7 @@ export const logout = (req, res) => {
 
 /**
  * Returns the currently authenticated user.
- * @param {import("express").Request & {user: object}} req - Set by the protect middleware.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req
  * @param {import("express").Response} res
  * @returns {void}
  */
