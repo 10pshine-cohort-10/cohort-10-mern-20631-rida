@@ -44,21 +44,11 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  // Keep this tab in sync when another tab logs in or out
+  // Another tab logged in or out: reload so this tab starts clean with the new session
   useEffect(() => {
     /** @param {StorageEvent} e */
-    const handleStorage = async (e) => {
-      if (e.key && e.key !== "token") return;
-      if (!e.newValue) {
-        setUser(null); // token removed in another tab
-        return;
-      }
-      try {
-        const data = await getMeRequest();
-        setUser(data.user);
-      } catch (err) {
-        if (err.response?.status === 401) setUser(null);
-      }
+    const handleStorage = (e) => {
+      if (e.key === "token" || e.key === null) window.location.reload();
     };
 
     window.addEventListener("storage", handleStorage);
