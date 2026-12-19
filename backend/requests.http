@@ -1,0 +1,80 @@
+@token = PASTE_TOKEN_FROM_LOGIN
+
+### Create
+POST http://localhost:5000/api/notes
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFjZDkwZDhlNjgxNTQ4MTdlOTQ1YSIsImlhdCI6MTc5NzM1NDcwMSwiZXhwIjoxNzk3OTU5NTAxfQ.qfTapJAFI-vmyiXB529yjdjHEsEY6EJEBOHiRtA3pVo
+Content-Type: application/json
+
+{ "title": "First note", "content": "<p>Hello <script>alert(1)</script></p>" }
+
+### List
+GET http://localhost:5000/api/notes
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFjZDkwZDhlNjgxNTQ4MTdlOTQ1YSIsImlhdCI6MTc5NzM1NDcwMSwiZXhwIjoxNzk3OTU5NTAxfQ.qfTapJAFI-vmyiXB529yjdjHEsEY6EJEBOHiRtA3pVo
+
+### Update (replace NOTE_ID)
+PATCH http://localhost:5000/api/notes/6b2174e21795989d75241e94
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFjZDkwZDhlNjgxNTQ4MTdlOTQ1YSIsImlhdCI6MTc5NzM1NDcwMSwiZXhwIjoxNzk3OTU5NTAxfQ.qfTapJAFI-vmyiXB529yjdjHEsEY6EJEBOHiRtA3pVo
+Content-Type: application/json
+
+{ "title": "Renamed" }
+
+### Delete
+DELETE http://localhost:5000/api/notes/6b2174e21795989d75241e94
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFjZDkwZDhlNjgxNTQ4MTdlOTQ1YSIsImlhdCI6MTc5NzM1NDcwMSwiZXhwIjoxNzk3OTU5NTAxfQ.qfTapJAFI-vmyiXB529yjdjHEsEY6EJEBOHiRtA3pVo
+
+@token = PASTE_TOKEN_AFTER_LOGIN
+
+### 1. Health (should NOT appear in the logs)
+GET http://localhost:5000/health
+
+### 2. Unknown route (404 + warn log)
+GET http://localhost:5000/nope
+
+### 3. Broken JSON (400 "Invalid JSON body")
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{ bad
+
+### 4. Signup (run twice: 201, then 409)
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{ "name": "Test", "email": "logtest@example.com", "password": "123456" }
+
+### 5. Wrong password (401 + warn "Failed login attempt")
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{ "email": "logtest@example.com", "password": "wrongpass" }
+
+### 6. Authenticated request (check the token is NOT in the logs)
+GET http://localhost:5000/api/notes
+Authorization: Bearer {{token}}
+
+### 1. Login (click Send Request on this one first)
+# @name login
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{ "email": "rida@example.com", "password": "Test123" }
+
+### Token is picked up from the login response automatically
+@token = {{login.response.body.$.token}}
+
+### 2. Note with plain text
+POST http://localhost:5000/api/notes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Shopping list", "content": "Milk, eggs and bread" }
+
+### 3. Note with HTML tags
+POST http://localhost:5000/api/notes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Meeting notes",
+  "content": "<h2>Agenda</h2><p>Review the <strong>design</strong> file.</p><ul><li>Auth screens</li><li>Dashboard</li></ul>"
+}
