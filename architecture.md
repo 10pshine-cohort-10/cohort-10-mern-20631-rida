@@ -62,3 +62,9 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - The JWT is stored in `localStorage` and attached by the Axios interceptor; on load the session is restored via `GET /auth/me`
 - `ProtectedRoute` guards private pages (redirects to /login); `PublicRoute` keeps logged-in users off login/signup
 - API calls live in `src/api/auth.js`; pages handle errors with a single try/catch
+
+### Note editor
+
+- `/notes/new` and `/notes/:id` share one `NoteEditor` page for create, edit and delete (delete asks for confirmation)
+- Rich text uses Tiptap (bold, italic, strikethrough, H1/H2, lists, quote); it outputs HTML that the backend sanitizes on save, and the toolbar only offers formatting the backend allows
+- After saving, deleting or cancelling the user returns to the dashboard
