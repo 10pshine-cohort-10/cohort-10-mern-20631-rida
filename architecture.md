@@ -69,6 +69,11 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - Rich text uses Tiptap (bold, italic, strikethrough, H1/H2, lists, quote); it outputs HTML that the backend sanitizes on save, and the toolbar only offers formatting the backend allows
 - After saving, deleting or cancelling the user returns to the dashboard
 
+### Profile
+
+- `/profile` (protected) shows the user's initials, name and email from the auth context, with a logout button
+- The user name in `AppHeader` links to it from every authenticated page
+
 ## Logging and Error Handling
 
 - Pino logger (`src/config/logger.js`): pretty output in development, JSON in production; level set by `LOG_LEVEL`; authorization headers redacted
