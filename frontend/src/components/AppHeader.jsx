@@ -15,9 +15,12 @@ const AppHeader = () => {
           Notes App
         </Link>
         <div className="flex items-center gap-4">
-          <span className="hidden text-sm text-warm-stone sm:inline">
+          <Link
+            to="/profile"
+            className="max-w-[10rem] truncate text-sm font-medium text-warm-stone hover:text-ink-black"
+          >
             {user?.name}
-          </span>
+          </Link>
           <button
             onClick={logout}
             className="rounded-control border border-bone px-5 py-2 text-sm font-semibold hover:bg-cream-canvas"

@@ -68,3 +68,8 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - `/notes/new` and `/notes/:id` share one `NoteEditor` page for create, edit and delete (delete asks for confirmation)
 - Rich text uses Tiptap (bold, italic, strikethrough, H1/H2, lists, quote); it outputs HTML that the backend sanitizes on save, and the toolbar only offers formatting the backend allows
 - After saving, deleting or cancelling the user returns to the dashboard
+
+### Profile
+
+- `/profile` (protected) shows the user's initials, name and email from the auth context, with a logout button
+- The user name in `AppHeader` links to it from every authenticated page
