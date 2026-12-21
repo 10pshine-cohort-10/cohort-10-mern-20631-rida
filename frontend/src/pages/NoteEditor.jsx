@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   createNoteRequest,
@@ -26,6 +26,15 @@ const NoteEditor = () => {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  // True while this editor is on screen, so a slow request can't navigate a different editor
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   // Load the note when editing an existing one
   useEffect(() => {
@@ -68,7 +77,7 @@ const NoteEditor = () => {
       } else {
         await createNoteRequest(title.trim(), content);
       }
-      navigate("/dashboard");
+      if (mountedRef.current) navigate("/dashboard");
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -81,7 +90,7 @@ const NoteEditor = () => {
     setSaving(true);
     try {
       await deleteNoteRequest(id);
-      navigate("/dashboard");
+      if (mountedRef.current) navigate("/dashboard");
     } catch (err) {
       setError(getErrorMessage(err));
       setConfirmingDelete(false);
@@ -123,7 +132,10 @@ const NoteEditor = () => {
               placeholder="Give your note a title"
               maxLength={200}
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setError("");
+              }}
               disabled={saving}
               required
             />
