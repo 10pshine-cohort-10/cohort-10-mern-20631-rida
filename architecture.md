@@ -56,3 +56,11 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - `pino-http` logs every request and response (method, url, status, duration); `/health` is skipped
 - User activity (signup, login, logout, note create/update/delete) is logged with ids only, never passwords or tokens
 - Controllers pass errors to `next(err)`; the global `errorHandler` maps known errors (invalid JSON, validation, bad ids, duplicates) to 4xx and everything else to a generic 500, logging the full error with Pino; `notFound` handles unknown routes
+
+## Testing
+
+- Backend: Mocha + Chai + Supertest (`npm test` in `backend/`)
+- Unit tests (`test/unit`): sanitizer, token generation, env validation
+- Model tests (`test/models`): schema validation, password hashing, unique email
+- API tests (`test/*.test.js`): auth and notes endpoints through the real Express app
+- Tests use a separate database (`MONGO_URI_TEST`) that the run refuses to start without, and drops at the end; logging is silenced during tests
