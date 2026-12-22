@@ -35,6 +35,9 @@ const toResponse = (err) => {
         field === "email" ? "Email already registered" : "Duplicate value",
     };
   }
+  if (err instanceof URIError) {
+    return { status: 400, message: "Invalid request URL" };
+  }
   // Safe, client-facing errors from Express/body-parser (e.g. 415 unsupported charset)
   if (err.expose && err.status >= 400 && err.status < 500) {
     return { status: err.status, message: err.message };

@@ -11,7 +11,10 @@ describe("generateToken", () => {
 
   it("produces a token that fails verification with another secret", () => {
     expect(() =>
-      jwt.verify(generateToken("abc123"), "wrong-secret"),
+      jwt.verify(
+        generateToken("abc123"),
+        `${process.env.JWT_SECRET}-different`,
+      ),
     ).to.throw();
   });
 });
