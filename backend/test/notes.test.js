@@ -151,6 +151,14 @@ describe("Notes API", () => {
         .then((res) => {
           expect(res.status).to.equal(404);
         }));
+    it("returns 400 for a malformed URL parameter", () =>
+      registerUser()
+        .then((token) =>
+          request(app).get("/api/notes/%E0%A4%A").set(bearer(token)),
+        )
+        .then((res) => {
+          expect(res.status).to.equal(400);
+        }));
   });
 
   describe("PATCH /api/notes/:id", () => {

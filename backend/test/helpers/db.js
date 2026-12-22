@@ -1,22 +1,40 @@
 import mongoose from "mongoose";
 
+const DB_NAME_PATTERN = /^mongodb(?:\+srv)?:\/\/[^/]+\/([^/?]+)/;
+
 /**
- * Connects to the test database. Refuses to run against the real database.
- * @returns {Promise<typeof mongoose>}
+ * Extracts the database name from a MongoDB connection string.
+ * @param {string | undefined} uri
+ * @returns {string | null} The database name, or null when none is given.
  */
-export const connectTestDb = () => {
-  const uri = process.env.MONGO_URI_TEST;
-  if (!uri || uri === process.env.MONGO_URI) {
-    return Promise.reject(
-      new Error("MONGO_URI_TEST must be set and different from MONGO_URI"),
-    );
-  }
-  return mongoose.connect(uri);
+export const getDbName = (uri) => {
+  const match = DB_NAME_PATTERN.exec(uri ?? "");
+  return match ? match[1] : null;
 };
 
 /**
- * Drops the test database and disconnects.
+ * Connects to the test database. Refuses to run unless the database name
+ * contains "test" and differs from the application database.
+ * @returns {Promise<typeof mongoose>}
+ */
+export const connectTestDb = () => {
+  const testName = getDbName(process.env.MONGO_URI_TEST);
+  const appName = getDbName(process.env.MONGO_URI);
+  if (!testName || !/test/i.test(testName) || testName === appName) {
+    return Promise.reject(
+      new Error(
+        'MONGO_URI_TEST must name a database containing "test" that differs from MONGO_URI',
+      ),
+    );
+  }
+  return mongoose.connect(process.env.MONGO_URI_TEST);
+};
+
+/**
+ * Drops the test database (only if its name contains "test") and disconnects.
  * @returns {Promise<void>}
  */
-export const closeTestDb = () =>
-  mongoose.connection.dropDatabase().then(() => mongoose.disconnect());
+export const closeTestDb = () => {
+  if (!/test/i.test(mongoose.connection.name)) return mongoose.disconnect();
+  return mongoose.connection.dropDatabase().then(() => mongoose.disconnect());
+};
