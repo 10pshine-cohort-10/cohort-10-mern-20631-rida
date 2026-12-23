@@ -50,9 +50,32 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - Structure: `src/api` (Axios instance), `src/pages`; `components`, `context` and `routes` are added with the features that use them
 - API base URL comes from `VITE_API_URL`; the JWT is attached to requests by an Axios interceptor
 
+### Dashboard
+
+- Notes are loaded on mount from `GET /api/notes` through `src/api/notes.js`; the page handles loading, empty, error (with retry) and ready states
+- Note cards show the title, a plain-text preview (HTML is stripped with `DOMParser` and never rendered as HTML) and the last-updated date
+- `AppHeader` (brand, user name, logout) is shared by authenticated pages
+
 ### Authentication (frontend)
 
 - `AuthProvider` (React Context) holds the user and exposes signup, login and logout via the `useAuth` hook
 - The JWT is stored in `localStorage` and attached by the Axios interceptor; on load the session is restored via `GET /auth/me`
 - `ProtectedRoute` guards private pages (redirects to /login); `PublicRoute` keeps logged-in users off login/signup
 - API calls live in `src/api/auth.js`; pages handle errors with a single try/catch
+
+### Note editor
+
+- `/notes/new` and `/notes/:id` share one `NoteEditor` page for create, edit and delete (delete asks for confirmation)
+- Rich text uses Tiptap (bold, italic, strikethrough, H1/H2, lists, quote); it outputs HTML that the backend sanitizes on save, and the toolbar only offers formatting the backend allows
+- After saving, deleting or cancelling the user returns to the dashboard
+
+### Profile
+
+- `/profile` (protected) shows the user's initials, name and email from the auth context, with a logout button
+- The user name in `AppHeader` links to it from every authenticated page
+
+### Frontend tests
+
+- Jest + React Testing Library (`npm test` in `frontend/`), jsdom environment, Babel for JSX
+- API modules are mocked, so tests never touch the network; they cover utilities, the auth API helpers, components, route guards, the auth provider and the login, dashboard and profile pages
+- `npm run test:coverage` writes an lcov report to `frontend/coverage` (ignored by Git) for SonarQube
