@@ -74,6 +74,12 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - `/profile` (protected) shows the user's initials, name and email from the auth context, with a logout button
 - The user name in `AppHeader` links to it from every authenticated page
 
+### Frontend tests
+
+- Jest + React Testing Library (`npm test` in `frontend/`), jsdom environment, Babel for JSX
+- API modules are mocked, so tests never touch the network; they cover utilities, the auth API helpers, components, route guards, the auth provider and the login, dashboard and profile pages
+- `npm run test:coverage` writes an lcov report to `frontend/coverage` (ignored by Git) for SonarQube
+
 ## Logging and Error Handling
 
 - Pino logger (`src/config/logger.js`): pretty output in development, JSON in production; level set by `LOG_LEVEL`; authorization headers redacted
