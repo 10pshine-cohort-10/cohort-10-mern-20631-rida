@@ -52,8 +52,6 @@ describe("htmlToText", () => {
 
 describe("formatDate", () => {
   it("formats an ISO date", () => {
-    const formatted = formatDate("2026-12-18T12:00:00.000Z");
-    expect(formatted).toContain("2026");
-    expect(formatted).toContain("18");
+    expect(formatDate("2026-12-18T12:00:00.000Z")).toBe("Dec 18, 2026");
   });
 });

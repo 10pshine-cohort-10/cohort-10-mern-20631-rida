@@ -4,7 +4,7 @@
  * @returns {string}
  */
 const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString(undefined, {
+  new Date(iso).toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
