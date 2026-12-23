@@ -57,7 +57,7 @@ describe("Signup page", () => {
   });
 
   it("creates the account and goes to the dashboard", () => {
-    signup.mockResolvedValue();
+    signup.mockResolvedValue(true);
     renderSignup();
     fillAndSubmit();
     return screen.findByText("Dashboard page").then(() => {
@@ -75,6 +75,16 @@ describe("Signup page", () => {
     fillAndSubmit();
     return screen.findByRole("alert").then((alert) => {
       expect(alert).toHaveTextContent("Email already registered");
+      expect(screen.queryByText("Dashboard page")).not.toBeInTheDocument();
+    });
+  });
+
+  it("does not navigate when the signup attempt was superseded", () => {
+    signup.mockResolvedValue(false);
+    renderSignup();
+    fillAndSubmit();
+
+    return screen.findByRole("button", { name: "Sign up" }).then(() => {
       expect(screen.queryByText("Dashboard page")).not.toBeInTheDocument();
     });
   });
