@@ -11,6 +11,8 @@ import {
  * Provides auth state and actions to the whole app.
  * @param {{children: import("react").ReactNode}} props
  * @returns {JSX.Element}
+ * @property {(name: string, email: string, password: string) => Promise<boolean>} signup - Resolves true if this attempt signed the user in, false if a newer attempt replaced it.
+ * @property {(email: string, password: string) => Promise<boolean>} login - Same as signup.
  */
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -60,18 +62,20 @@ export const AuthProvider = ({ children }) => {
   const signup = useCallback((name, email, password) => {
     const attempt = ++authAttemptRef.current;
     return signupRequest(name, email, password).then((data) => {
-      if (attempt !== authAttemptRef.current) return;
+      if (attempt !== authAttemptRef.current) return false;
       localStorage.setItem("token", data.token);
       setUser(data.user);
+      return true;
     });
   }, []);
 
   const login = useCallback((email, password) => {
     const attempt = ++authAttemptRef.current;
     return loginRequest(email, password).then((data) => {
-      if (attempt !== authAttemptRef.current) return;
+      if (attempt !== authAttemptRef.current) return false;
       localStorage.setItem("token", data.token);
       setUser(data.user);
+      return true;
     });
   }, []);
 

@@ -26,8 +26,12 @@ const Signup = () => {
     setError("");
     setSubmitting(true);
     try {
-      await signup(form.name.trim(), form.email.trim(), form.password);
-      navigate("/dashboard", { replace: true });
+      const created = await signup(
+        form.name.trim(),
+        form.email.trim(),
+        form.password,
+      );
+      if (created) navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

@@ -52,7 +52,7 @@ describe("Login page", () => {
   });
 
   it("logs in and goes to the dashboard", () => {
-    login.mockResolvedValue();
+    login.mockResolvedValue(true);
     renderLogin();
     fillAndSubmit();
     return screen.findByText("Dashboard page").then(() => {
@@ -66,6 +66,15 @@ describe("Login page", () => {
     fillAndSubmit();
     return screen.findByRole("alert").then((alert) => {
       expect(alert).toHaveTextContent("Invalid email or password");
+      expect(screen.queryByText("Dashboard page")).not.toBeInTheDocument();
+    });
+  });
+
+  it("does not navigate when the login attempt was superseded", () => {
+    login.mockResolvedValue(false);
+    renderLogin();
+    fillAndSubmit();
+    return screen.findByRole("button", { name: "Log in" }).then(() => {
       expect(screen.queryByText("Dashboard page")).not.toBeInTheDocument();
     });
   });
