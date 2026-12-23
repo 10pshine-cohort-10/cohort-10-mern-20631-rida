@@ -1,5 +1,9 @@
-import { Routes, Route } from "react-router-dom";
-import Home from "./pages/Home.jsx";
+import { Navigate, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "./routes/ProtectedRoute.jsx";
+import PublicRoute from "./routes/PublicRoute.jsx";
+import Login from "./pages/Login.jsx";
+import Signup from "./pages/Signup.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
 /**
@@ -8,7 +12,14 @@ import NotFound from "./pages/NotFound.jsx";
  */
 const App = () => (
   <Routes>
-    <Route path="/" element={<Home />} />
+    <Route path="/" element={<Navigate to="/dashboard" replace />} />
+    <Route element={<PublicRoute />}>
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+    </Route>
+    <Route element={<ProtectedRoute />}>
+      <Route path="/dashboard" element={<Dashboard />} />
+    </Route>
     <Route path="*" element={<NotFound />} />
   </Routes>
 );
