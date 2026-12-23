@@ -107,4 +107,25 @@ describe("AuthProvider", () => {
         expect(localStorage.getItem("token")).toBeNull();
       });
   });
+
+  it("ignores a login that finishes after logout", () => {
+    let resolveLogin;
+    loginRequest.mockReturnValue(
+      new Promise((resolve) => {
+        resolveLogin = resolve;
+      }),
+    );
+    logoutRequest.mockResolvedValue();
+    renderProbe();
+    fireEvent.click(screen.getByText("login"));
+    fireEvent.click(screen.getByText("logout"));
+    resolveLogin({ token: "late-token", user: { name: "Rida" } });
+    return screen
+      .findByText("anonymous")
+      .then(() => new Promise((resolve) => setTimeout(resolve, 0)))
+      .then(() => {
+        expect(screen.getByText("anonymous")).toBeInTheDocument();
+        expect(localStorage.getItem("token")).toBeNull();
+      });
+  });
 });

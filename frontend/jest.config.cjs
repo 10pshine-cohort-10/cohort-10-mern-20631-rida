@@ -1,4 +1,5 @@
 /** @type {import("jest").Config} */
+process.env.TZ = "UTC";
 module.exports = {
   testEnvironment: "jsdom",
   setupFilesAfterEnv: ["<rootDir>/src/test/setup.js"],

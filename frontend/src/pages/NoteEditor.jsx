@@ -15,7 +15,7 @@ import getErrorMessage from "../utils/getErrorMessage.js";
  * Create, edit and delete a note. Used for /notes/new and /notes/:id.
  * @returns {JSX.Element}
  */
-const NoteEditor = () => {
+const NoteEditorForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -212,6 +212,16 @@ const NoteEditor = () => {
       </main>
     </>
   );
+};
+
+/**
+ * Remounts the editor whenever the route's note id changes,
+ * so no state or pending request leaks from one note to another.
+ * @returns {JSX.Element}
+ */
+const NoteEditor = () => {
+  const { id } = useParams();
+  return <NoteEditorForm key={id ?? "new"} />;
 };
 
 export default NoteEditor;

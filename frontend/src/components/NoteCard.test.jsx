@@ -27,7 +27,7 @@ describe("NoteCard", () => {
     renderCard(note);
     expect(screen.getByText("Meeting notes")).toBeInTheDocument();
     expect(screen.getByText("Review the design")).toBeInTheDocument();
-    expect(screen.getByText(/Updated .*2026/)).toBeInTheDocument();
+    expect(screen.getByText("Updated Dec 18, 2026")).toBeInTheDocument();
   });
 
   it("links to the note editor", () => {
