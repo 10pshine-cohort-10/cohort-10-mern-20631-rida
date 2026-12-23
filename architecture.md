@@ -77,5 +77,5 @@ Flow: request → route → middleware (auth) → controller → model → respo
 ### Frontend tests
 
 - Jest + React Testing Library (`npm test` in `frontend/`), jsdom environment, Babel for JSX
-- API modules are mocked, so tests never touch the network; they cover utilities, the auth API helpers, components, route guards, the auth provider and the login, dashboard and profile pages
+- API modules are mocked, so tests never touch the network; they cover utilities, the auth and notes API helpers, components, route guards, the auth provider and the login, signup, dashboard, note editor, profile and not-found pages (the rich text editor itself is replaced by a textarea in page tests)
 - `npm run test:coverage` writes an lcov report to `frontend/coverage` (ignored by Git) for SonarQube
