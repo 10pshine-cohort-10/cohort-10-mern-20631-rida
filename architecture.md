@@ -26,12 +26,22 @@ Flow: request → route → middleware (auth) → controller → model → respo
 
 ## API Endpoints
 
-| Method | Route            | Auth | Purpose      |
-| ------ | ---------------- | ---- | ------------ |
-| POST   | /api/auth/signup | No   | Register     |
-| POST   | /api/auth/login  | No   | Log in       |
-| POST   | /api/auth/logout | Yes  | Log out      |
-| GET    | /api/auth/me     | Yes  | Current user |
+| Method | Route            | Auth | Purpose                     |
+| ------ | ---------------- | ---- | --------------------------- |
+| POST   | /api/auth/signup | No   | Register                    |
+| POST   | /api/auth/login  | No   | Log in                      |
+| POST   | /api/auth/logout | Yes  | Log out                     |
+| GET    | /api/auth/me     | Yes  | Current user                |
+| POST   | /api/notes       | Yes  | Create a note               |
+| GET    | /api/notes       | Yes  | List my notes               |
+| GET    | /api/notes/:id   | Yes  | Get one of my notes         |
+| PATCH  | /api/notes/:id   | Yes  | Update title and/or content |
+| DELETE | /api/notes/:id   | Yes  | Delete a note               |
+
+### Notes security
+
+- Every query is filtered by the logged-in user's id, so users can only access their own notes (other users' notes return 404)
+- Note HTML is sanitized on save (`sanitize-html`) to prevent XSS
 
 ## Frontend
 
