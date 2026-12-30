@@ -15,12 +15,13 @@ const userResponse = (user) => ({
 /**
  * Registers a new user and returns a token.
  * @param {import("express").Request} req - Body: name, email, password.
- * @param {import("express").Response} res - 201 with user and token, or 400/409/500.
+ * @param {import("express").Response} res - 201 with user and token, or 400/409.
+ * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
  */
-export const signup = async (req, res) => {
+export const signup = async (req, res, next) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body ?? {};
     if (!name || !email || !password) {
       return res
         .status(400)
@@ -54,22 +55,23 @@ export const signup = async (req, res) => {
     const user = new User({ name, email, password });
     const token = generateToken(user._id);
     await user.save();
+    req.log.info({ userId: user._id }, "User signed up");
     res.status(201).json({ user: userResponse(user), token });
   } catch (err) {
-    console.error("Signup error:", err);
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 };
 
 /**
  * Logs a user in and returns a token.
  * @param {import("express").Request} req - Body: email, password.
- * @param {import("express").Response} res - 200 with user and token, or 400/401/500.
+ * @param {import("express").Response} res - 200 with user and token, or 400/401.
+ * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
  */
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
     if (!email || !password) {
       return res
         .status(400)
@@ -83,29 +85,31 @@ export const login = async (req, res) => {
       "+password",
     );
     if (!user || !(await user.comparePassword(password))) {
+      req.log.warn("Failed login attempt");
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
+    req.log.info({ userId: user._id }, "User logged in");
     res.json({ user: userResponse(user), token: generateToken(user._id) });
   } catch (err) {
-    console.error("Login error:", err);
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 };
 
 /**
  * Logs the user out. JWTs are stateless, so the client discards its token.
- * @param {import("express").Request} req
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req
  * @param {import("express").Response} res
  * @returns {void}
  */
 export const logout = (req, res) => {
+  req.log.info({ userId: req.user._id }, "User logged out");
   res.json({ message: "Logged out successfully" });
 };
 
 /**
  * Returns the currently authenticated user.
- * @param {import("express").Request & {user: object}} req - Set by the protect middleware.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req
  * @param {import("express").Response} res
  * @returns {void}
  */

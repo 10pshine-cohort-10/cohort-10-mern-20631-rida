@@ -26,11 +26,12 @@ const noteResponse = (note) => ({
 
 /**
  * Creates a note for the logged-in user.
- * @param {import("express").Request} req - Body: title, content (optional).
- * @param {import("express").Response} res - 201 with the note, or 400/500.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req
+ * @param {import("express").Response} res - 201 with the note, or 400.
+ * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
  */
-export const createNote = async (req, res) => {
+export const createNote = async (req, res, next) => {
   try {
     const { title, content = "" } = req.body ?? {};
     if (typeof title !== "string" || !title.trim()) {
@@ -54,38 +55,39 @@ export const createNote = async (req, res) => {
       user: req.user._id,
     });
 
+    req.log.info({ userId: req.user._id, noteId: note._id }, "Note created");
     res.status(201).json({ note: noteResponse(note) });
   } catch (err) {
-    console.error("Create note error:", err);
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 };
 
 /**
  * Lists the logged-in user's notes, most recently updated first.
- * @param {import("express").Request} req
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req
  * @param {import("express").Response} res
+ * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
  */
-export const getNotes = async (req, res) => {
+export const getNotes = async (req, res, next) => {
   try {
     const notes = await Note.find({ user: req.user._id }).sort({
       updatedAt: -1,
     });
     res.json({ notes: notes.map(noteResponse) });
   } catch (err) {
-    console.error("Get notes error:", err);
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 };
 
 /**
  * Returns one of the logged-in user's notes.
- * @param {import("express").Request} req - Params: id.
- * @param {import("express").Response} res - 200 with the note, or 400/404/500.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req - Params: id.
+ * @param {import("express").Response} res - 200 with the note, or 400/404.
+ * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
  */
-export const getNoteById = async (req, res) => {
+export const getNoteById = async (req, res, next) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) {
@@ -98,18 +100,18 @@ export const getNoteById = async (req, res) => {
     }
     res.json({ note: noteResponse(note) });
   } catch (err) {
-    console.error("Get note error:", err);
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 };
 
 /**
  * Updates the title and/or content of one of the user's notes.
- * @param {import("express").Request} req - Params: id. Body: title and/or content.
- * @param {import("express").Response} res - 200 with the note, or 400/404/500.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req - Params: id. Body: title and/or content.
+ * @param {import("express").Response} res - 200 with the note, or 400/404.
+ * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
  */
-export const updateNote = async (req, res) => {
+export const updateNote = async (req, res, next) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) {
@@ -151,20 +153,21 @@ export const updateNote = async (req, res) => {
     if (!note) {
       return res.status(404).json({ message: "Note not found" });
     }
+    req.log.info({ userId: req.user._id, noteId: note._id }, "Note updated");
     res.json({ note: noteResponse(note) });
   } catch (err) {
-    console.error("Update note error:", err);
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 };
 
 /**
  * Deletes one of the logged-in user's notes.
- * @param {import("express").Request} req - Params: id.
- * @param {import("express").Response} res - 200 with a message, or 400/404/500.
+ * @param {import("../middleware/authMiddleware.js").AuthRequest} req - Params: id.
+ * @param {import("express").Response} res - 200 with a message, or 400/404.
+ * @param {import("express").NextFunction} next - Passes unexpected errors to the global handler.
  * @returns {Promise<void>}
  */
-export const deleteNote = async (req, res) => {
+export const deleteNote = async (req, res, next) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) {
@@ -175,9 +178,9 @@ export const deleteNote = async (req, res) => {
     if (!note) {
       return res.status(404).json({ message: "Note not found" });
     }
+    req.log.info({ userId: req.user._id, noteId: note._id }, "Note deleted");
     res.json({ message: "Note deleted" });
   } catch (err) {
-    console.error("Delete note error:", err);
-    res.status(500).json({ message: "Server error" });
+    next(err);
   }
 };

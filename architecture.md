@@ -56,3 +56,10 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - The JWT is stored in `localStorage` and attached by the Axios interceptor; on load the session is restored via `GET /auth/me`
 - `ProtectedRoute` guards private pages (redirects to /login); `PublicRoute` keeps logged-in users off login/signup
 - API calls live in `src/api/auth.js`; pages handle errors with a single try/catch
+
+## Logging and Error Handling
+
+- Pino logger (`src/config/logger.js`): pretty output in development, JSON in production; level set by `LOG_LEVEL`; authorization headers redacted
+- `pino-http` logs every request and response (method, url, status, duration); `/health` is skipped
+- User activity (signup, login, logout, note create/update/delete) is logged with ids only, never passwords or tokens
+- Controllers pass errors to `next(err)`; the global `errorHandler` maps known errors (invalid JSON, validation, bad ids, duplicates) to 4xx and everything else to a generic 500, logging the full error with Pino; `notFound` handles unknown routes
