@@ -50,6 +50,12 @@ Flow: request → route → middleware (auth) → controller → model → respo
 - Structure: `src/api` (Axios instance), `src/pages`; `components`, `context` and `routes` are added with the features that use them
 - API base URL comes from `VITE_API_URL`; the JWT is attached to requests by an Axios interceptor
 
+### Dashboard
+
+- Notes are loaded on mount from `GET /api/notes` through `src/api/notes.js`; the page handles loading, empty, error (with retry) and ready states
+- Note cards show the title, a plain-text preview (HTML is stripped with `DOMParser` and never rendered as HTML) and the last-updated date
+- `AppHeader` (brand, user name, logout) is shared by authenticated pages
+
 ### Authentication (frontend)
 
 - `AuthProvider` (React Context) holds the user and exposes signup, login and logout via the `useAuth` hook
