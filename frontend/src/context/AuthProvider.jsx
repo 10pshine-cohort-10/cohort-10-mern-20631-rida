@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { AuthContext } from "./AuthContext.js";
 import {
   getMeRequest,
@@ -17,10 +17,12 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(() =>
     Boolean(localStorage.getItem("token")),
   );
+  // Bumped on every new login/signup and on logout, so older responses are ignored
+  const authAttemptRef = useRef(0);
 
-  // Restore the session if a token is already saved
   useEffect(() => {
-    if (!localStorage.getItem("token")) return;
+    const savedToken = localStorage.getItem("token");
+    if (!savedToken) return;
     let cancelled = false;
 
     const restoreSession = async () => {
@@ -28,9 +30,9 @@ export const AuthProvider = ({ children }) => {
         const data = await getMeRequest();
         if (!cancelled) setUser(data.user);
       } catch (err) {
-        // Only an explicit 401 means the token is invalid.
-        // Keep it on network/server errors so a reload can retry.
-        if (!cancelled && err.response?.status === 401) {
+        // Only an explicit 401 for the token we sent means it is invalid
+        const unchanged = localStorage.getItem("token") === savedToken;
+        if (!cancelled && err.response?.status === 401 && unchanged) {
           localStorage.removeItem("token");
         }
       } finally {
@@ -55,32 +57,31 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  const signup = useCallback(
-    (name, email, password) =>
-      signupRequest(name, email, password).then((data) => {
-        localStorage.setItem("token", data.token);
-        setUser(data.user);
-      }),
-    [],
-  );
+  const signup = useCallback((name, email, password) => {
+    const attempt = ++authAttemptRef.current;
+    return signupRequest(name, email, password).then((data) => {
+      if (attempt !== authAttemptRef.current) return;
+      localStorage.setItem("token", data.token);
+      setUser(data.user);
+    });
+  }, []);
 
-  const login = useCallback(
-    (email, password) =>
-      loginRequest(email, password).then((data) => {
-        localStorage.setItem("token", data.token);
-        setUser(data.user);
-      }),
-    [],
-  );
+  const login = useCallback((email, password) => {
+    const attempt = ++authAttemptRef.current;
+    return loginRequest(email, password).then((data) => {
+      if (attempt !== authAttemptRef.current) return;
+      localStorage.setItem("token", data.token);
+      setUser(data.user);
+    });
+  }, []);
 
-  // Clear local state first so logout never waits on the network
   const logout = useCallback(() => {
+    authAttemptRef.current += 1; // cancels any login/signup still in flight
     const token = localStorage.getItem("token");
     localStorage.removeItem("token");
     setUser(null);
-    return logoutRequest(token).catch(() => {}); // best-effort server notification
+    return logoutRequest(token).catch(() => {});
   }, []);
-
   const value = useMemo(
     () => ({ user, loading, signup, login, logout }),
     [user, loading, signup, login, logout],
